@@ -32,17 +32,21 @@
           "temperature_sensor": "Датчик температуры",
           "moisture_sensor": "Датчик влажности",
           "conductivity_sensor": "Датчик проводимости",
+          "manual_conductivity": "Создать связанный помощник ввода",
           "illuminance_sensor": "Датчик освещения",
           "humidity_sensor": "Датчик влажности воздуха",
           "power_consumption_sensor": "Датчик потребления энергии",
           "ph_sensor": "Датчик pH",
+          "manual_ph": "Создать связанный помощник ввода",
           "normalize_moisture": "Нормализовать значения влажности",
           "normalize_percentile": "Процентиль нормализации",
           "pot_size": "Размер горшка (л)",
           "water_capacity": "Объем воды (л)"
         },
         "data_description": {
-          "plant_emoji": "Найдите большой выбор на [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Найдите большой выбор на [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Добавляет растению числовую сущность для ручного ввода EC (например, из slurry-теста) и использует её как датчик проводимости.",
+          "manual_ph": "Добавляет растению числовую сущность для ручного ввода pH и использует её как датчик pH."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "URL изображения"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Выберите датчик или помощник ввода, но не оба."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Датчик температуры",
           "moisture_sensor": "Датчик влажности почвы",
           "conductivity_sensor": "Датчик проводимости",
+          "manual_conductivity": "Создать связанный помощник ввода",
           "illuminance_sensor": "Датчик освещения",
           "humidity_sensor": "Датчик влажности воздуха",
           "entity_picture": "URL изображения. Будет автоматически обновлен, если вид найден в OpenPlantbook",
@@ -119,9 +127,17 @@
           "temperature_trigger": "Использовать температуру как триггер проблемы",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "Создать связанный помощник ввода"
+        },
+        "data_description": {
+          "manual_conductivity": "Добавляет растению числовую сущность для ручного ввода EC (например, из slurry-теста) и использует её как датчик проводимости.",
+          "manual_ph": "Добавляет растению числовую сущность для ручного ввода pH и использует её как датчик pH."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Выберите датчик или помощник ввода, но не оба."
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

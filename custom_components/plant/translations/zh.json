@@ -32,17 +32,21 @@
           "temperature_sensor": "温度传感器",
           "moisture_sensor": "湿度传感器",
           "conductivity_sensor": "电导率传感器",
+          "manual_conductivity": "创建关联的输入助手",
           "illuminance_sensor": "照度传感器",
           "humidity_sensor": "空气湿度传感器",
           "power_consumption_sensor": "功耗传感器",
           "ph_sensor": "pH传感器",
+          "manual_ph": "创建关联的输入助手",
           "normalize_moisture": "标准化湿度值",
           "normalize_percentile": "标准化百分位数",
           "pot_size": "花盆大小（升）",
           "water_capacity": "水容量（升）"
         },
         "data_description": {
-          "plant_emoji": "在 [emojipedia.org](https://emojipedia.org) 找到大量选择"
+          "plant_emoji": "在 [emojipedia.org](https://emojipedia.org) 找到大量选择",
+          "manual_conductivity": "为植物添加一个数值实体，用于手动输入 EC（例如来自 slurry 测试），并将其用作电导率传感器。",
+          "manual_ph": "为植物添加一个数值实体，用于手动输入 pH，并将其用作 pH 传感器。"
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "图片URL"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "请选择传感器或输入助手，不能同时选择。"
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "温度传感器",
           "moisture_sensor": "土壤湿度传感器",
           "conductivity_sensor": "电导率传感器",
+          "manual_conductivity": "创建关联的输入助手",
           "illuminance_sensor": "照度传感器",
           "humidity_sensor": "空气湿度传感器",
           "entity_picture": "图片URL。如果在OpenPlantbook中找到物种，将自动更新",
@@ -119,9 +127,17 @@
           "temperature_trigger": "使用温度作为问题触发器",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "创建关联的输入助手"
+        },
+        "data_description": {
+          "manual_conductivity": "为植物添加一个数值实体，用于手动输入 EC（例如来自 slurry 测试），并将其用作电导率传感器。",
+          "manual_ph": "为植物添加一个数值实体，用于手动输入 pH，并将其用作 pH 传感器。"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "请选择传感器或输入助手，不能同时选择。"
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

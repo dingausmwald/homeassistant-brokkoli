@@ -32,17 +32,21 @@
           "temperature_sensor": "Czujnik temperatury",
           "moisture_sensor": "Czujnik wilgotności",
           "conductivity_sensor": "Czujnik przewodności",
+          "manual_conductivity": "Utwórz powiązany pomocnik wprowadzania",
           "illuminance_sensor": "Czujnik oświetlenia",
           "humidity_sensor": "Czujnik wilgotności powietrza",
           "power_consumption_sensor": "Czujnik zużycia energii",
           "ph_sensor": "Czujnik pH",
+          "manual_ph": "Utwórz powiązany pomocnik wprowadzania",
           "normalize_moisture": "Normalizuj wartości wilgotności",
           "normalize_percentile": "Percentyl normalizacji",
           "pot_size": "Rozmiar doniczki (l)",
           "water_capacity": "Pojemność wody (l)"
         },
         "data_description": {
-          "plant_emoji": "Znajdź duży wybór na [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Znajdź duży wybór na [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Dodaje do rośliny encję liczbową do ręcznego wpisywania EC (np. z testu slurry) i używa jej jako czujnika przewodności.",
+          "manual_ph": "Dodaje do rośliny encję liczbową do ręcznego wpisywania pH i używa jej jako czujnika pH."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "URL obrazu"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Wybierz czujnik albo pomocnik wprowadzania, nie oba."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Czujnik temperatury",
           "moisture_sensor": "Czujnik wilgotności gleby",
           "conductivity_sensor": "Czujnik przewodności",
+          "manual_conductivity": "Utwórz powiązany pomocnik wprowadzania",
           "illuminance_sensor": "Czujnik oświetlenia",
           "humidity_sensor": "Czujnik wilgotności powietrza",
           "entity_picture": "URL obrazu. Zostanie automatycznie zaktualizowany, jeśli gatunek zostanie znaleziony w OpenPlantbook",
@@ -119,9 +127,17 @@
           "temperature_trigger": "Użyj temperatury jako wyzwalacza problemu",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "Utwórz powiązany pomocnik wprowadzania"
+        },
+        "data_description": {
+          "manual_conductivity": "Dodaje do rośliny encję liczbową do ręcznego wpisywania EC (np. z testu slurry) i używa jej jako czujnika przewodności.",
+          "manual_ph": "Dodaje do rośliny encję liczbową do ręcznego wpisywania pH i używa jej jako czujnika pH."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Wybierz czujnik albo pomocnik wprowadzania, nie oba."
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

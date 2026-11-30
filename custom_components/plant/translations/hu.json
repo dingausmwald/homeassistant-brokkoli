@@ -32,17 +32,21 @@
           "temperature_sensor": "Hőmérséklet szenzor",
           "moisture_sensor": "Nedvesség szenzor",
           "conductivity_sensor": "Vezetőképesség szenzor",
+          "manual_conductivity": "Kapcsolt beviteli segéd létrehozása",
           "illuminance_sensor": "Megvilágítás szenzor",
           "humidity_sensor": "Légnedvesség szenzor",
           "power_consumption_sensor": "Energiafogyasztás szenzor",
           "ph_sensor": "pH szenzor",
+          "manual_ph": "Kapcsolt beviteli segéd létrehozása",
           "normalize_moisture": "Nedvesség értékek normalizálása",
           "normalize_percentile": "Normalizálási percentilis",
           "pot_size": "Cserép méret (L)",
           "water_capacity": "Víz kapacitás (L)"
         },
         "data_description": {
-          "plant_emoji": "Nagy választék található az [emojipedia.org](https://emojipedia.org) oldalon"
+          "plant_emoji": "Nagy választék található az [emojipedia.org](https://emojipedia.org) oldalon",
+          "manual_conductivity": "Számentitást ad a növényhez az EC kézi megadásához (pl. slurry tesztből), és vezetőképesség-szenzorként használja.",
+          "manual_ph": "Számentitást ad a növényhez a pH kézi megadásához, és pH-szenzorként használja."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "Kép URL"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Válassz szenzort vagy beviteli segédet, ne mindkettőt."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Hőmérséklet szenzor",
           "moisture_sensor": "Talaj nedvesség szenzor",
           "conductivity_sensor": "Vezetőképesség szenzor",
+          "manual_conductivity": "Kapcsolt beviteli segéd létrehozása",
           "illuminance_sensor": "Megvilágítás szenzor",
           "humidity_sensor": "Légnedvesség szenzor",
           "entity_picture": "Kép URL. Automatikusan frissül, ha a faj megtalálható az OpenPlantbook-ban",
@@ -119,9 +127,17 @@
           "temperature_trigger": "Hőmérséklet használata probléma kiváltóként",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "Kapcsolt beviteli segéd létrehozása"
+        },
+        "data_description": {
+          "manual_conductivity": "Számentitást ad a növényhez az EC kézi megadásához (pl. slurry tesztből), és vezetőképesség-szenzorként használja.",
+          "manual_ph": "Számentitást ad a növényhez a pH kézi megadásához, és pH-szenzorként használja."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Válassz szenzort vagy beviteli segédet, ne mindkettőt."
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

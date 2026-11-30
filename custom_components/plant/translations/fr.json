@@ -32,17 +32,21 @@
           "temperature_sensor": "Capteur de température",
           "moisture_sensor": "Capteur d'humidité",
           "conductivity_sensor": "Capteur de conductivité",
+          "manual_conductivity": "Créer une aide de saisie liée",
           "illuminance_sensor": "Capteur d'éclairage",
           "humidity_sensor": "Capteur d'humidité de l'air",
           "power_consumption_sensor": "Capteur de consommation d'énergie",
           "ph_sensor": "Capteur de pH",
+          "manual_ph": "Créer une aide de saisie liée",
           "normalize_moisture": "Normaliser les valeurs d'humidité",
           "normalize_percentile": "Percentile de normalisation",
           "pot_size": "Taille du pot (L)",
           "water_capacity": "Capacité en eau (L)"
         },
         "data_description": {
-          "plant_emoji": "Trouvez une grande sélection sur [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Trouvez une grande sélection sur [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Ajoute à la plante une entité numérique pour saisir l'EC à la main (p. ex. d'un test slurry) et l'utilise comme capteur de conductivité.",
+          "manual_ph": "Ajoute à la plante une entité numérique pour saisir le pH à la main et l'utilise comme capteur de pH."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "type": "Type"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Choisissez soit un capteur, soit l'aide de saisie, pas les deux."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Capteur de température",
           "moisture_sensor": "Capteur d'humidité du sol",
           "conductivity_sensor": "Capteur de conductivité",
+          "manual_conductivity": "Créer une aide de saisie liée",
           "illuminance_sensor": "Capteur d'éclairage",
           "humidity_sensor": "Capteur d'humidité de l'air",
           "entity_picture": "URL de l'image. Sera automatiquement mise à jour si l'espèce est trouvée dans OpenPlantbook",
@@ -119,9 +127,17 @@
           "temperature_trigger": "Utiliser la température comme déclencheur de problème",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "Créer une aide de saisie liée"
+        },
+        "data_description": {
+          "manual_conductivity": "Ajoute à la plante une entité numérique pour saisir l'EC à la main (p. ex. d'un test slurry) et l'utilise comme capteur de conductivité.",
+          "manual_ph": "Ajoute à la plante une entité numérique pour saisir le pH à la main et l'utilise comme capteur de pH."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Choisissez soit un capteur, soit l'aide de saisie, pas les deux."
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

@@ -32,17 +32,21 @@
           "temperature_sensor": "Temperatuursensor",
           "moisture_sensor": "Vochtigheidssensor",
           "conductivity_sensor": "Geleidbaarheidsensor",
+          "manual_conductivity": "Gekoppelde invoerhelper aanmaken",
           "illuminance_sensor": "Verlichtingssensor",
           "humidity_sensor": "Luchtvochtigheidsensor",
           "power_consumption_sensor": "Energieverbruiksensor",
           "ph_sensor": "pH-sensor",
+          "manual_ph": "Gekoppelde invoerhelper aanmaken",
           "normalize_moisture": "Vochtigheidswaardes normaliseren",
           "normalize_percentile": "Normalisatiepercentiel",
           "pot_size": "Potgrootte (L)",
           "water_capacity": "Watercapaciteit (L)"
         },
         "data_description": {
-          "plant_emoji": "Vind een grote selectie op [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Vind een grote selectie op [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Voegt een getalentiteit aan de plant toe om de EC handmatig in te voeren (bijv. uit een slurrytest) en gebruikt die als geleidbaarheidssensor.",
+          "manual_ph": "Voegt een getalentiteit aan de plant toe om de pH handmatig in te voeren en gebruikt die als pH-sensor."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "Afbeelding URL"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Kies een sensor of de invoerhelper, niet allebei."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Temperatuursensor",
           "moisture_sensor": "Bodemvochtigheidsensor",
           "conductivity_sensor": "Geleidbaarheidsensor",
+          "manual_conductivity": "Gekoppelde invoerhelper aanmaken",
           "illuminance_sensor": "Verlichtingssensor",
           "humidity_sensor": "Luchtvochtigheidsensor",
           "entity_picture": "Afbeelding URL. Wordt automatisch bijgewerkt als de soort wordt gevonden in OpenPlantbook",
@@ -119,9 +127,17 @@
           "temperature_trigger": "Gebruik temperatuur als probleemtrigger",
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
-          "default_lux_to_ppfd": "Default lux to PPFD factor"
+          "default_lux_to_ppfd": "Default lux to PPFD factor",
+          "manual_ph": "Gekoppelde invoerhelper aanmaken"
+        },
+        "data_description": {
+          "manual_conductivity": "Voegt een getalentiteit aan de plant toe om de EC handmatig in te voeren (bijv. uit een slurrytest) en gebruikt die als geleidbaarheidssensor.",
+          "manual_ph": "Voegt een getalentiteit aan de plant toe om de pH handmatig in te voeren en gebruikt die als pH-sensor."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Kies een sensor of de invoerhelper, niet allebei."
     }
   },
   "services": {
@@ -727,6 +743,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

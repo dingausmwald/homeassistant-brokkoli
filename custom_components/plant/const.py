@@ -143,6 +143,12 @@ FLOW_SENSOR_HUMIDITY = "humidity_sensor"
 FLOW_SENSOR_POWER_CONSUMPTION = "power_consumption_sensor"
 FLOW_SENSOR_PH = "ph_sensor"
 
+# Readings taken by hand (pH strips, slurry tests) instead of by a probe. When
+# set, the plant gets a number entity that is assigned as the source of the
+# matching sensor, see number.PlantManualInput.
+FLOW_MANUAL_PH = "manual_ph"
+FLOW_MANUAL_CONDUCTIVITY = "manual_conductivity"
+
 FLOW_TEMP_UNIT = "temperature_unit"
 FLOW_ILLUMINANCE_TRIGGER = "illuminance_trigger"
 FLOW_HUMIDITY_TRIGGER = "humidity_trigger"

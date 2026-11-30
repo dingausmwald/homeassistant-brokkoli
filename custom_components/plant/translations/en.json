@@ -32,17 +32,21 @@
           "temperature_sensor": "Temperature Sensor",
           "moisture_sensor": "Moisture Sensor",
           "conductivity_sensor": "Conductivity Sensor",
+          "manual_conductivity": "Create linked input helper",
           "illuminance_sensor": "Illuminance Sensor",
           "humidity_sensor": "Humidity Sensor",
           "power_consumption_sensor": "Power Consumption Sensor",
           "ph_sensor": "pH Sensor",
+          "manual_ph": "Create linked input helper",
           "normalize_moisture": "Normalize moisture values",
           "normalize_percentile": "Normalization percentile",
           "pot_size": "Pot size (L)",
           "water_capacity": "Water capacity (L)"
         },
         "data_description": {
-          "plant_emoji": "Find a large selection at [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Find a large selection at [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Adds a number entity to the plant for entering the EC by hand (e.g. from a slurry test), and uses it as the conductivity sensor.",
+          "manual_ph": "Adds a number entity to the plant for entering the pH by hand, and uses it as the pH sensor."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "Image URL"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Choose either a sensor or the input helper, not both."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Temperature sensor",
           "moisture_sensor": "Soil moisture sensor",
           "conductivity_sensor": "Conductivity sensor",
+          "manual_conductivity": "Create linked input helper",
           "illuminance_sensor": "Illuminance sensor",
           "humidity_sensor": "Air humidity sensor",
           "entity_picture": "Image URL. Will be automatically updated if species is found in OpenPlantbook",
@@ -125,6 +133,7 @@
           "normalize_percentile": "Normalisation percentile",
           "power_consumption_sensor": "Power consumption sensor",
           "ph_sensor": "pH sensor",
+          "manual_ph": "Create linked input helper",
           "ph_trigger": "Use pH as a problem trigger",
           "default_max_moisture": "Default maximum soil moisture (%)",
           "default_min_moisture": "Default minimum soil moisture (%)",
@@ -188,8 +197,15 @@
           "conductivity_mode": "Conductivity reading",
           "default_pore_exponent": "Default pore water EC exponent",
           "default_lux_to_ppfd": "Default lux to PPFD factor"
+        },
+        "data_description": {
+          "manual_conductivity": "Adds a number entity to the plant for entering the EC by hand (e.g. from a slurry test), and uses it as the conductivity sensor.",
+          "manual_ph": "Adds a number entity to the plant for entering the pH by hand, and uses it as the pH sensor."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Choose either a sensor or the input helper, not both."
     }
   },
   "services": {
@@ -798,6 +814,12 @@
       },
       "pore_exponent": {
         "name": "Pore water EC exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manual)"
+      },
+      "manual_conductivity": {
+        "name": "Conductivity (manual)"
       }
     },
     "select": {

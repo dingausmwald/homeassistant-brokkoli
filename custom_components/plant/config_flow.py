@@ -103,6 +103,8 @@ from .const import (
     FLOW_SENSOR_TEMPERATURE,
     FLOW_SENSOR_POWER_CONSUMPTION,
     FLOW_SENSOR_PH,
+    FLOW_MANUAL_PH,
+    FLOW_MANUAL_CONDUCTIVITY,
     FLOW_STRING_DESCRIPTION,
     FLOW_TEMP_UNIT,
     FLOW_TEMPERATURE_TRIGGER,
@@ -182,6 +184,17 @@ from .const import (
     ATTR_PH,
 )
 from .plant_helpers import PlantHelper
+from .number import (
+    async_disable_manual_input,
+    async_enable_manual_input,
+    manual_input_entity_id,
+)
+
+# Input helper checkbox -> the sensor field it replaces
+MANUAL_INPUT_SENSORS = {
+    FLOW_MANUAL_PH: FLOW_SENSOR_PH,
+    FLOW_MANUAL_CONDUCTIVITY: FLOW_SENSOR_CONDUCTIVITY,
+}
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -482,6 +495,12 @@ class PlantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             config_data = {}
 
         if user_input is not None:
+            # An input helper replaces the sensor, so not both.
+            for manual_key, sensor_key in MANUAL_INPUT_SENSORS.items():
+                if user_input.get(manual_key) and user_input.get(sensor_key):
+                    errors[manual_key] = "manual_and_sensor"
+
+        if user_input is not None and not errors:
             # Das Icon wandert einmalig in den Namen und wird nicht gespeichert.
             plant_emoji = user_input.get("plant_emoji", "")
             self.plant_info = {
@@ -503,6 +522,8 @@ class PlantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 FLOW_SENSOR_HUMIDITY: user_input.get(FLOW_SENSOR_HUMIDITY),
                 FLOW_SENSOR_POWER_CONSUMPTION: user_input.get(FLOW_SENSOR_POWER_CONSUMPTION),
                 FLOW_SENSOR_PH: user_input.get(FLOW_SENSOR_PH),
+                FLOW_MANUAL_PH: user_input.get(FLOW_MANUAL_PH, False),
+                FLOW_MANUAL_CONDUCTIVITY: user_input.get(FLOW_MANUAL_CONDUCTIVITY, False),
             }
 
             # Seedfinder answers with the breeder's *display* name ("Skunk House
@@ -591,6 +612,7 @@ class PlantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     }
                 }
             ),
+            vol.Optional(FLOW_MANUAL_CONDUCTIVITY, default=False): cv.boolean,
             vol.Optional(FLOW_SENSOR_ILLUMINANCE): selector(
                 {
                     ATTR_ENTITY: {
@@ -627,14 +649,20 @@ class PlantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     }
                 }
             ),
-            
+            vol.Optional(FLOW_MANUAL_PH, default=False): cv.boolean,
+
             vol.Optional(ATTR_NORMALIZE_MOISTURE, default=config_data.get("default_normalize_moisture")): cv.boolean,
             vol.Optional(ATTR_NORMALIZE_PERCENTILE, default=config_data.get("default_normalize_percentile")): cv.positive_int,
         }
 
+        schema = vol.Schema(data_schema)
+        if errors:
+            # Keep what was entered instead of resetting the form.
+            schema = self.add_suggested_values_to_schema(schema, user_input)
+
         return self.async_show_form(
             step_id="plant",
-            data_schema=vol.Schema(data_schema),
+            data_schema=schema,
             errors=errors,
             description_placeholders={"opb_search": self.plant_info.get(ATTR_STRAIN)},
         )
@@ -1004,7 +1032,20 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> data_entry_flow.FlowResult:
         """Manage the options."""
-        if user_input is not None:
+        errors = {}
+        if user_input is not None and not self.is_config:
+            # An input helper replaces the sensor, so not both. The helper's
+            # own entity id is what the sensor field holds while it is linked.
+            for manual_key, sensor_key in MANUAL_INPUT_SENSORS.items():
+                chosen = user_input.get(sensor_key)
+                if (
+                    user_input.get(manual_key)
+                    and chosen
+                    and chosen != manual_input_entity_id(self.hass, self.entry, manual_key)
+                ):
+                    errors[manual_key] = "manual_and_sensor"
+
+        if user_input is not None and not errors:
             if self.is_config:
                 # Für Konfigurationsknoten nur die Default-Werte aktualisieren
                 data = dict(self.entry.data)
@@ -1091,7 +1132,27 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             else:
                 # Normale Plant/Cycle Optionen
                 self.plant = self.hass.data[DOMAIN][self.entry.entry_id]["plant"]
-                
+
+                # Input helpers first. A sensor field whose helper is on, or is
+                # being switched off, is handled here and skipped below.
+                handled_sensors = set()
+                if self.plant.device_type == DEVICE_TYPE_PLANT:
+                    for manual_key, sensor_key in MANUAL_INPUT_SENSORS.items():
+                        want = user_input.get(manual_key)
+                        have = bool(self.entry.data[FLOW_PLANT_INFO].get(manual_key))
+                        if want is None or not (want or have):
+                            continue
+                        handled_sensors.add(sensor_key)
+                        if want and not have:
+                            async_enable_manual_input(self.hass, self.entry, manual_key)
+                        elif have and not want:
+                            helper = manual_input_entity_id(self.hass, self.entry, manual_key)
+                            chosen = user_input.get(sensor_key)
+                            async_disable_manual_input(
+                                self.hass, self.entry, manual_key,
+                                chosen if chosen and chosen != helper else None,
+                            )
+
                 # Prüfe ob sich Sensorzuweisungen geändert haben
                 sensor_changed = False
                 data = dict(self.entry.data)
@@ -1108,6 +1169,8 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 }
                 
                 for sensor_key, current_sensor in sensor_mappings.items():
+                    if sensor_key in handled_sensors:
+                        continue
                     new_sensor = user_input.get(sensor_key)
                     if new_sensor is not None:
                         old_sensor = data[FLOW_PLANT_INFO].get(sensor_key, "")
@@ -1534,9 +1597,16 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         }
                     )
 
+                # While an input helper is linked, the sensor field stays empty:
+                # the helper is no sensor and is switched by its checkbox.
+                manual_on = {
+                    key: bool(self.entry.data[FLOW_PLANT_INFO].get(key))
+                    for key in MANUAL_INPUT_SENSORS
+                }
+
                 if sensor_entities.get("conductivity"):
                     data_schema[
-                        vol.Optional(FLOW_SENSOR_CONDUCTIVITY, description={"suggested_value": self.plant.sensor_conductivity.external_sensor if self.plant.sensor_conductivity else None})
+                        vol.Optional(FLOW_SENSOR_CONDUCTIVITY, description={"suggested_value": None if manual_on[FLOW_MANUAL_CONDUCTIVITY] else (self.plant.sensor_conductivity.external_sensor if self.plant.sensor_conductivity else None)})
                     ] = selector(
                         {
                             ATTR_ENTITY: {
@@ -1545,6 +1615,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                             }
                         }
                     )
+                data_schema[
+                    vol.Optional(FLOW_MANUAL_CONDUCTIVITY, default=manual_on[FLOW_MANUAL_CONDUCTIVITY])
+                ] = cv.boolean
 
                 if sensor_entities.get("illuminance"):
                     data_schema[
@@ -1585,7 +1658,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 # Füge pH-Sensor-Auswahlfeld hinzu
                 if sensor_entities.get("ph"):
                     data_schema[
-                        vol.Optional(FLOW_SENSOR_PH, description={"suggested_value": self.plant.sensor_ph.external_sensor if self.plant.sensor_ph else None})
+                        vol.Optional(FLOW_SENSOR_PH, description={"suggested_value": None if manual_on[FLOW_MANUAL_PH] else (self.plant.sensor_ph.external_sensor if self.plant.sensor_ph else None)})
                     ] = selector(
                         {
                             ATTR_ENTITY: {
@@ -1594,6 +1667,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                             }
                         }
                     )
+                data_schema[
+                    vol.Optional(FLOW_MANUAL_PH, default=manual_on[FLOW_MANUAL_PH])
+                ] = cv.boolean
 
             # Gemeinsame Trigger-Optionen für Plants und Cycles
             data_schema[
@@ -1639,7 +1715,11 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Optional(FLOW_PH_TRIGGER, default=self.plant.ph_trigger)
             ] = cv.boolean
 
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(data_schema))
+        schema = vol.Schema(data_schema)
+        if errors:
+            # Keep what was entered instead of resetting the form.
+            schema = self.add_suggested_values_to_schema(schema, user_input)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 
     async def update_plant_options(
         self, hass: HomeAssistant, entry: config_entries.ConfigEntry

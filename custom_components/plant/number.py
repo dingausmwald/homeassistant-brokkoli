@@ -4,19 +4,21 @@ from __future__ import annotations
 import logging
 
 from homeassistant.components.number import (
+    NumberDeviceClass,
     NumberEntity,
     NumberMode,
     RestoreNumber,
 )
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import Platform, UnitOfConductivity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.entity import async_generate_entity_id
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -43,6 +45,12 @@ from .const import (
     DEFAULT_PORE_EXPONENT,
     CONF_DEFAULT_PORE_EXPONENT,
     CONF_DEFAULT_LUX_TO_PPFD,
+    FLOW_MANUAL_PH,
+    FLOW_MANUAL_CONDUCTIVITY,
+    FLOW_SENSOR_PH,
+    FLOW_SENSOR_CONDUCTIVITY,
+    ICON_PH,
+    ICON_CONDUCTIVITY,
 )
 
 from .plant_thresholds import (
@@ -205,7 +213,164 @@ async def async_setup_entry(
         min_ph=min_ph,
     )
 
+    if plant.device_type == DEVICE_TYPE_PLANT:
+        # Kept so the options flow can add an input helper later without
+        # reloading the plant.
+        hass.data[DOMAIN][entry.entry_id][DATA_ADD_NUMBERS] = async_add_entities
+        manual = [
+            MANUAL_INPUTS[key](hass, entry, plant)
+            for key in MANUAL_INPUTS
+            if entry.data[FLOW_PLANT_INFO].get(key)
+        ]
+        if manual:
+            async_add_entities(manual)
+
     return True
+
+
+DATA_ADD_NUMBERS = "add_number_entities"
+
+
+def _update_plant_info(hass: HomeAssistant, entry: ConfigEntry, updates: dict) -> None:
+    """Write keys into the plant info of a config entry.
+
+    On a copy of the nested dict: changing it in place leaves the old and the
+    new data equal, so async_update_entry would see no change and never save
+    it. The plant keeps a reference to that dict, which is moved along.
+    """
+    info = dict(entry.data.get(FLOW_PLANT_INFO, {}))
+    if all(info.get(key) == value for key, value in updates.items()):
+        return
+    info.update(updates)
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, FLOW_PLANT_INFO: info}
+    )
+    plant = hass.data.get(DOMAIN, {}).get(entry.entry_id, {}).get(ATTR_PLANT)
+    if plant is not None:
+        plant._plant_info = info
+
+
+def manual_input_entity_id(
+    hass: HomeAssistant, entry: ConfigEntry, manual_key: str
+) -> str | None:
+    """The entity id of a plant's input helper, if it has one."""
+    return er.async_get(hass).async_get_entity_id(
+        Platform.NUMBER, DOMAIN, MANUAL_INPUTS[manual_key].unique_id_for(entry)
+    )
+
+
+def async_enable_manual_input(
+    hass: HomeAssistant, entry: ConfigEntry, manual_key: str
+) -> None:
+    """Create the input helper; it assigns itself once it is added."""
+    _update_plant_info(hass, entry, {manual_key: True})
+    add_entities = hass.data[DOMAIN][entry.entry_id].get(DATA_ADD_NUMBERS)
+    plant = hass.data[DOMAIN][entry.entry_id][ATTR_PLANT]
+    if add_entities is not None and manual_input_entity_id(hass, entry, manual_key) is None:
+        add_entities([MANUAL_INPUTS[manual_key](hass, entry, plant)])
+
+
+def async_disable_manual_input(
+    hass: HomeAssistant, entry: ConfigEntry, manual_key: str, replacement: str | None
+) -> None:
+    """Delete the input helper and assign `replacement` (or nothing) instead."""
+    cls = MANUAL_INPUTS[manual_key]
+    entity_id = manual_input_entity_id(hass, entry, manual_key)
+    if entity_id is not None:
+        er.async_get(hass).async_remove(entity_id)
+    _update_plant_info(hass, entry, {manual_key: False, cls.sensor_key: replacement})
+    plant = hass.data[DOMAIN][entry.entry_id][ATTR_PLANT]
+    sensor = getattr(plant, cls.plant_sensor, None)
+    if sensor is not None:
+        sensor.replace_external_sensor(replacement)
+
+
+class PlantManualInput(RestoreNumber):
+    """A reading entered by hand, standing in for a probe.
+
+    Assigned as the external sensor of the matching plant sensor, so it goes
+    through exactly the path a probe's reading takes: thresholds, problem
+    state, history, cycle aggregation.
+    """
+
+    _attr_has_entity_name = True
+    _attr_mode = NumberMode.BOX
+
+    sensor_key: str = ""     # the sensor assignment in the plant info
+    plant_sensor: str = ""   # the attribute holding that sensor on the plant
+    suffix: str = ""
+
+    @classmethod
+    def unique_id_for(cls, entry: ConfigEntry) -> str:
+        return f"{entry.entry_id}-manual-{cls.suffix}"
+
+    def __init__(self, hass: HomeAssistant, config: ConfigEntry, plant_device) -> None:
+        self._hass = hass
+        self._config = config
+        self._plant = plant_device
+        self._attr_unique_id = self.unique_id_for(config)
+        self._attr_native_value = None  # nothing entered yet
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return device info."""
+        return DeviceInfo(identifiers={(DOMAIN, self._plant.unique_id)})
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the last entry and assign this entity as the source."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_number_data()
+        if last is not None and last.native_value is not None:
+            self._attr_native_value = last.native_value
+
+        # Linked here rather than in the flow: the entity id only exists from
+        # now on, and it follows a rename of the entity on the next start.
+        _update_plant_info(self._hass, self._config, {self.sensor_key: self.entity_id})
+        sensor = getattr(self._plant, self.plant_sensor, None)
+        if sensor is not None and sensor.external_sensor != self.entity_id:
+            sensor.replace_external_sensor(self.entity_id)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Take a new reading; the plant sensor follows the state change."""
+        self._attr_native_value = value
+        self.async_write_ha_state()
+
+
+class PlantManualPh(PlantManualInput):
+    """pH entered by hand."""
+
+    _attr_translation_key = "manual_ph"
+    _attr_device_class = NumberDeviceClass.PH
+    _attr_native_min_value = 0
+    _attr_native_max_value = 14
+    _attr_native_step = 0.1
+    _attr_icon = ICON_PH
+
+    sensor_key = FLOW_SENSOR_PH
+    plant_sensor = "sensor_ph"
+    suffix = "ph"
+
+
+class PlantManualConductivity(PlantManualInput):
+    """EC entered by hand, e.g. from a slurry test."""
+
+    _attr_translation_key = "manual_conductivity"
+    _attr_device_class = NumberDeviceClass.CONDUCTIVITY
+    _attr_native_unit_of_measurement = UnitOfConductivity.MICROSIEMENS_PER_CM
+    _attr_native_min_value = 0
+    _attr_native_max_value = 20000
+    _attr_native_step = 1
+    _attr_icon = ICON_CONDUCTIVITY
+
+    sensor_key = FLOW_SENSOR_CONDUCTIVITY
+    plant_sensor = "sensor_conductivity"
+    suffix = "conductivity"
+
+
+MANUAL_INPUTS = {
+    FLOW_MANUAL_PH: PlantManualPh,
+    FLOW_MANUAL_CONDUCTIVITY: PlantManualConductivity,
+}
 
 
 class FloweringDurationNumber(NumberEntity, RestoreEntity):

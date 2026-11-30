@@ -32,17 +32,21 @@
           "temperature_sensor": "Temperatursensor",
           "moisture_sensor": "Feuchtigkeitssensor",
           "conductivity_sensor": "Leitfähigkeitssensor",
+          "manual_conductivity": "Verknüpften Eingabehelfer erstellen",
           "illuminance_sensor": "Beleuchtungssensor",
           "humidity_sensor": "Luftfeuchtigkeitssensor",
           "power_consumption_sensor": "Stromverbrauchssensor",
           "ph_sensor": "pH-Sensor",
+          "manual_ph": "Verknüpften Eingabehelfer erstellen",
           "normalize_moisture": "Feuchtigkeitswerte normalisieren",
           "normalize_percentile": "Normalisierungspercentil",
           "pot_size": "Topfgröße (L)",
           "water_capacity": "Wasserkapazität (L)"
         },
         "data_description": {
-          "plant_emoji": "Eine große Auswahl findest du auf [emojipedia.org](https://emojipedia.org)"
+          "plant_emoji": "Eine große Auswahl findest du auf [emojipedia.org](https://emojipedia.org)",
+          "manual_conductivity": "Legt an der Pflanze eine Zahlen-Entität an, in die du die EC von Hand einträgst (z. B. aus einem Slurry-Test), und verwendet sie als Leitfähigkeitssensor.",
+          "manual_ph": "Legt an der Pflanze eine Zahlen-Entität an, in die du den pH von Hand einträgst, und verwendet sie als pH-Sensor."
         }
       },
       "limits": {
@@ -93,6 +97,9 @@
           "entity_picture": "Bild-URL"
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Entweder einen Sensor oder den Eingabehelfer wählen, nicht beides."
     }
   },
   "options": {
@@ -108,6 +115,7 @@
           "temperature_sensor": "Temperatursensor",
           "moisture_sensor": "Bodenfeuchtesensor",
           "conductivity_sensor": "Leitfähigkeitssensor",
+          "manual_conductivity": "Verknüpften Eingabehelfer erstellen",
           "illuminance_sensor": "Beleuchtungsstärkesensor",
           "humidity_sensor": "Luftfeuchtigkeitssensor",
           "entity_picture": "Bild-URL. Wird automatisch aktualisiert, wenn die Art in OpenPlantbook gefunden wird",
@@ -125,6 +133,7 @@
           "normalize_percentile": "Normalisierungs-Perzentil",
           "power_consumption_sensor": "Stromverbrauchssensor",
           "ph_sensor": "pH-Sensor",
+          "manual_ph": "Verknüpften Eingabehelfer erstellen",
           "ph_trigger": "pH als Problemauslöser verwenden",
           "default_max_moisture": "Standard: Maximale Bodenfeuchte (%)",
           "default_min_moisture": "Standard: Minimale Bodenfeuchte (%)",
@@ -188,8 +197,15 @@
           "conductivity_mode": "Leitfähigkeitswert",
           "default_pore_exponent": "Standard Porenwasser-EC-Exponent",
           "default_lux_to_ppfd": "Standard Lux-zu-PPFD-Faktor"
+        },
+        "data_description": {
+          "manual_conductivity": "Legt an der Pflanze eine Zahlen-Entität an, in die du die EC von Hand einträgst (z. B. aus einem Slurry-Test), und verwendet sie als Leitfähigkeitssensor.",
+          "manual_ph": "Legt an der Pflanze eine Zahlen-Entität an, in die du den pH von Hand einträgst, und verwendet sie als pH-Sensor."
         }
       }
+    },
+    "error": {
+      "manual_and_sensor": "Entweder einen Sensor oder den Eingabehelfer wählen, nicht beides."
     }
   },
   "services": {
@@ -798,6 +814,12 @@
       },
       "pore_exponent": {
         "name": "Porenwasser-EC-Exponent"
+      },
+      "manual_ph": {
+        "name": "pH (manuell)"
+      },
+      "manual_conductivity": {
+        "name": "Leitfähigkeit (manuell)"
       }
     },
     "select": {
