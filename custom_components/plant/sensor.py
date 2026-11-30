@@ -874,7 +874,6 @@ class PlantCurrentMoisture(PlantCurrentStatus):
         self._max_moisture_raw = None  # the reference, see const.py
         self._max_moisture_samples = 0  # readings it was taken from
         self._peak_buffer = []  # (timestamp, raw reading), PEAK_BUFFER_MINUTES long
-        self._last_peak_used = None  # the watering the reference came from
         self._seed_until = None  # end of the seeding window, see const.py
 
         self._smooth_buffer = []  # (timestamp, reading)
@@ -939,21 +938,24 @@ class PlantCurrentMoisture(PlantCurrentStatus):
                           highest, self.entity_id, len(self._peak_buffer))
 
     def _update_reference(self, when) -> None:
-        """Take the reference from the last watering whose settling has passed.
+        """Take the reference from the last watering, once it has settled.
 
-        Once per watering, when its window has closed. Finding nothing leaves
-        the reference that is already held: field capacity does not change
-        because the probe was off the air, and dropping it would blank the
-        reading until the next watering.
+        From PEAK_SETTLE_FROM onwards, so the reference is there as soon as the
+        pot has drained rather than when the collecting window happens to end.
+        It is recomputed with every reading until PEAK_SETTLE_TO, which only
+        sharpens the percentile; after that the pool no longer grows and the
+        peak eventually ages out of the buffer, leaving the reference standing.
+
+        Finding nothing leaves the reference that is already held: field
+        capacity does not change because the probe was off the air, and
+        dropping it would blank the reading until the next watering.
         """
         peaks = self._watering_peaks(self._peak_buffer)
         if not peaks:
             return
         tpk = peaks[-1]
-        if when < tpk + timedelta(minutes=PEAK_SETTLE_TO):
-            return                      # still settling
-        if self._last_peak_used is not None and tpk <= self._last_peak_used:
-            return                      # this one has been used
+        if when < tpk + timedelta(minutes=PEAK_SETTLE_FROM):
+            return                      # still draining
         lo = tpk + timedelta(minutes=PEAK_SETTLE_FROM)
         hi = tpk + timedelta(minutes=PEAK_SETTLE_TO)
         pool = [v for t, v in self._peak_buffer if lo <= t <= hi]
@@ -962,7 +964,8 @@ class PlantCurrentMoisture(PlantCurrentStatus):
         reference = self._percentile(pool)
         if not reference or reference <= 0:
             return
-        self._last_peak_used = tpk
+        if reference == self._max_moisture_raw:
+            return
         self._max_moisture_raw = reference
         self._max_moisture_samples = len(pool)
         if self._max_moisture:
@@ -1237,11 +1240,20 @@ class PlantCurrentMoisture(PlantCurrentStatus):
         await super().async_update()
         self._raw_value = self._attr_native_value
 
-        # Kein neuer Messwert an dieser Stelle: async_update liest den Zustand,
-        # den state_changed bereits gezaehlt hat. Das Fenster wird deshalb nur
-        # neu bewertet, nie befuellt -- sonst zoege jeder Aufruf den Median auf
-        # den aktuellen Wert.
+        # Kein neuer Messwert fuer die Glaettung an dieser Stelle: async_update
+        # liest den Zustand, den state_changed bereits gezaehlt hat. Das Fenster
+        # wird deshalb nur neu bewertet, nie befuellt -- sonst zoege jeder
+        # Aufruf den Median auf den aktuellen Wert.
         self._apply_smoothing()
+
+        # Der Peak-Puffer dagegen muss auch hier gefuellt werden. state_changed
+        # laeuft nur, wenn sich der Zustand der Quelle aendert; meldet eine
+        # Sonde denselben Wert erneut, kommt die Messung nur hier an. Doppelte
+        # schliesst der Zeitstempel der Quelle aus.
+        if self._raw_value is not None:
+            quelle = (self._hass.states.get(self.external_sensor)
+                      if self.external_sensor else None)
+            self._note_reading(self._raw_value, getattr(quelle, "last_updated", None))
 
         self._apply_normalization()
 
